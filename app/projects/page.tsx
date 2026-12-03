@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { deleteProject } from "@/lib/actions";
 import ProjectSearch from "@/components/ProjectSearch";
 import Pagination from "@/components/Pagination";
 import {
@@ -19,6 +21,12 @@ export default function ProjectsPage({
   return (
     <div>
       <h1 className="text-3xl font-bold">Projects Overview</h1>
+      <Link
+        href="/projects/create"
+        className="my-4 inline-block rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+      >
+        Add a Project
+      </Link>
 
       <Suspense
         fallback={
@@ -71,16 +79,50 @@ async function ProjectsContent({
         <p>No projects found.</p>
       ) : (
         projects.map((project) => (
-          <article key={project.id} className="my-6">
+          <article
+            key={project.id}
+            className="my-6 rounded-lg border border-slate-200 p-5"
+          >
             <h2 className="text-xl font-semibold">
               {project.title}
             </h2>
 
-            <p>{project.description}</p>
+            <p className="mt-2">
+              {project.description}
+            </p>
 
-            <p>
+            <p className="mt-2">
               Technologies: {project.technologies.join(", ")}
             </p>
+
+            {project.year_completed && (
+              <p className="mt-2">
+                Year Completed: {project.year_completed}
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link
+                href={`/projects/${project.id}/edit`}
+                className="rounded-md border px-4 py-2 hover:bg-gray-100"
+              >
+                Edit
+              </Link>
+
+              <form
+                action={deleteProject.bind(
+                  null,
+                  String(project.id)
+                )}
+              >
+                <button
+                  type="submit"
+                  className="rounded-md border border-red-500 px-4 py-2 text-red-600 hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
           </article>
         ))
       )}

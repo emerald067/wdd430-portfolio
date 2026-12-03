@@ -1,4 +1,5 @@
 import NavLinks from "./NavLinks";
+import { Suspense } from "react";
 
 export default function Header() {
   return (
@@ -8,7 +9,9 @@ export default function Header() {
           Emerald Awoke
         </div>
 
-        <NavLinks />
+        <Suspense fallback={<div className="h-10" aria-hidden="true" />}>
+          <NavLinks />
+        </Suspense>
       </nav>
     </header>
   );
