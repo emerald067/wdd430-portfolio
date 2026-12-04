@@ -1,9 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getProjectById } from "@/lib/projects-db";
 import EditProjectForm from "./edit-project-form";
 
+
+export const metadata: Metadata = {
+  title: "Edit Project",
+  description:
+    "Edit an existing software development project in Emerald Awoke's portfolio.",
+};
 interface EditProjectPageProps {
   params: Promise<{
     id: string;

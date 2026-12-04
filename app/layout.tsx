@@ -15,9 +15,47 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Emerald Awoke | Portfolio",
-  description: "My software development portfolio.",
+  metadataBase: new URL(
+    "https://wdd430-portfolio-emerald067.vercel.app"
+  ),
+
+  title: {
+    default: "Emerald Awoke | Software Development Portfolio",
+    template: "%s | Emerald Awoke",
+  },
+
+  description:
+    "Explore Emerald Awoke's software development portfolio, featuring web development projects, full-stack applications, and technical skills.",
+
+  applicationName: "Emerald Awoke Portfolio",
+
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "/",
+    siteName: "Emerald Awoke Portfolio",
+    title: "Emerald Awoke | Software Development Portfolio",
+    description:
+      "Explore my software development portfolio and discover projects built with modern web technologies.",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Emerald Awoke Software Development Portfolio",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Emerald Awoke | Software Development Portfolio",
+    description:
+      "Explore my software development portfolio and discover my web development projects.",
+    images: ["/opengraph-image.png"],
+  },
 };
+
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

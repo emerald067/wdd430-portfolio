@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import CreateProjectForm from "./create-project-form";
+
+export const metadata: Metadata = {
+  title: "Add a Project",
+  description:
+    "Add a new software development project to Emerald Awoke's portfolio.",
+};
 
 export default function CreateProjectPage() {
   return (

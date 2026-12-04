@@ -1,4 +1,13 @@
 import SkillCard from "@/components/SkillCard";
+import type { Metadata } from "next";
+
+
+export const metadata: Metadata = {
+  title: "About",
+  description:
+    "Learn about Emerald Awoke, a BYU-Idaho Software Development student, and explore the technologies and skills being developed.",
+};
+
 
 export default function About() {
   return (

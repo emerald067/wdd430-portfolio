@@ -1,9 +1,24 @@
 "use server";
 
+import { auth, signIn } from "@/auth";
+import { AuthError } from "next-auth";
 import { sql } from "@vercel/postgres";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+
+
+async function requireOwnerSession() {
+  const session = await auth();
+
+  if (!session?.user) {
+    throw new Error("Not authenticated.");
+  }
+
+  return session;
+}
+
+
 
 const currentYear = new Date().getFullYear();
 
@@ -81,6 +96,8 @@ export async function createProject(
   previousState: State,
   formData: FormData
 ): Promise<State> {
+  await requireOwnerSession();
+
   const validatedFields = validateProjectForm(formData);
 
   if (!validatedFields.success) {
@@ -137,6 +154,8 @@ export async function updateProject(
   previousState: State,
   formData: FormData
 ): Promise<State> {
+  await requireOwnerSession();
+
   const validatedFields = validateProjectForm(formData);
 
   if (!validatedFields.success) {
@@ -202,6 +221,7 @@ export async function deleteProject(
   id: string,
   formData: FormData
 ): Promise<void> {
+  await requireOwnerSession();
   // The ID is supplied through bind().
   // The form submission itself is not needed here.
   void formData;
@@ -233,4 +253,25 @@ export async function deleteProject(
   revalidatePath("/projects");
 
   redirect("/projects");
+}
+
+export async function authenticate(
+  previousState: string | undefined,
+  formData: FormData
+): Promise<string | undefined> {
+  try {
+    await signIn("credentials", formData);
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case "CredentialsSignin":
+          return "Invalid email or password.";
+
+        default:
+          return "Something went wrong. Please try again.";
+      }
+    }
+
+    throw error;
+  }
 }

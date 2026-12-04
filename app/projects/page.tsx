@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { auth } from "@/auth";
+import type { Metadata } from "next";
 import { deleteProject } from "@/lib/actions";
 import ProjectSearch from "@/components/ProjectSearch";
 import Pagination from "@/components/Pagination";
@@ -7,6 +9,12 @@ import {
   fetchFilteredProjects,
   fetchProjectsPages,
 } from "@/lib/projects-db";
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Explore Emerald Awoke's software development projects, including web applications, open-source contributions, and academic projects.",
+};
 
 interface ProjectsPageProps {
   searchParams: Promise<{
@@ -20,13 +28,19 @@ export default function ProjectsPage({
 }: ProjectsPageProps) {
   return (
     <div>
-      <h1 className="text-3xl font-bold">Projects Overview</h1>
-      <Link
-        href="/projects/create"
-        className="my-4 inline-block rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+      <h1 className="text-3xl font-bold">
+        Projects Overview
+      </h1>
+
+      <Suspense
+        fallback={
+          <p className="my-4 text-gray-600">
+            Loading project management...
+          </p>
+        }
       >
-        Add a Project
-      </Link>
+        <ProjectsPageContent searchParams={searchParams} />
+      </Suspense>
 
       <Suspense
         fallback={
@@ -40,18 +54,45 @@ export default function ProjectsPage({
       >
         <ProjectSearch />
       </Suspense>
+    </div>
+  );
+}
+
+async function ProjectsPageContent({
+  searchParams,
+}: {
+  searchParams: ProjectsPageProps["searchParams"];
+}) {
+  const session = await auth();
+  const isOwner = !!session?.user;
+
+  return (
+    <>
+      {isOwner && (
+        <Link
+          href="/projects/create"
+          className="my-4 inline-block rounded-md bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+        >
+          Add a Project
+        </Link>
+      )}
 
       <Suspense fallback={<p>Loading projects...</p>}>
-        <ProjectsContent searchParams={searchParams} />
+        <ProjectsContent
+          searchParams={searchParams}
+          isOwner={isOwner}
+        />
       </Suspense>
-    </div>
+    </>
   );
 }
 
 async function ProjectsContent({
   searchParams,
+  isOwner,
 }: {
   searchParams: ProjectsPageProps["searchParams"];
+  isOwner: boolean;
 }) {
   const params = await searchParams;
 
@@ -68,12 +109,10 @@ async function ProjectsContent({
 
   return (
     <>
-      <Suspense fallback={<p>Loading pagination...</p>}>
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-        />
-      </Suspense>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+      />
 
       {projects.length === 0 ? (
         <p>No projects found.</p>
@@ -101,28 +140,30 @@ async function ProjectsContent({
               </p>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <Link
-                href={`/projects/${project.id}/edit`}
-                className="rounded-md border px-4 py-2 hover:bg-gray-100"
-              >
-                Edit
-              </Link>
-
-              <form
-                action={deleteProject.bind(
-                  null,
-                  String(project.id)
-                )}
-              >
-                <button
-                  type="submit"
-                  className="rounded-md border border-red-500 px-4 py-2 text-red-600 hover:bg-red-50"
+            {isOwner && (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/projects/${project.id}/edit`}
+                  className="rounded-md border px-4 py-2 hover:bg-gray-100"
                 >
-                  Delete
-                </button>
-              </form>
-            </div>
+                  Edit
+                </Link>
+
+                <form
+                  action={deleteProject.bind(
+                    null,
+                    String(project.id)
+                  )}
+                >
+                  <button
+                    type="submit"
+                    className="rounded-md border border-red-500 px-4 py-2 text-red-600 hover:bg-red-50"
+                  >
+                    Delete
+                  </button>
+                </form>
+              </div>
+            )}
           </article>
         ))
       )}
